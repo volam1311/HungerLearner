@@ -1,23 +1,19 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout'
+import Courses from './pages/Courses'
+import Home from './pages/Home'
 import NotFound from './pages/NotFound'
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="container page-head">
-      <h1 className="display">{title}</h1>
-    </div>
-  )
-}
+import Projects from './pages/Projects'
+import Study from './pages/Study'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Placeholder title="Home" />} />
-        <Route path="courses" element={<Placeholder title="Courses" />} />
-        <Route path="projects" element={<Placeholder title="Projects" />} />
-        <Route path="study" element={<Placeholder title="Study" />} />
+        <Route index element={<Home />} />
+        <Route path="courses" element={<Courses />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="study" element={<Study />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
