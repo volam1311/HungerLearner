@@ -43,14 +43,11 @@ export default function Home() {
       <section className="container hero">
         <NewCourseBadge />
         <h1 className="display hero-title">
-          Learn computing,
-          <br />
+          Learn
           by working it out.
         </h1>
         <p className="hero-lede">
-          Hi, I'm Lam — a computing and engineering student. I make the lessons I wish I'd had,
-          across statistics, embedded systems, algorithms and web development. [Add a sentence
-          about your teaching style.]
+          Hi, I'm Lam - a computer science, data science student. I love sharing my knowledge and projects on what I have learnt across machine learning, AI, statistics, and web development.
         </p>
         <Link to="/courses" className="btn">
           Browse courses
