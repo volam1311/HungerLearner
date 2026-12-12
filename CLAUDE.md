@@ -2,16 +2,34 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project status
+## Commands
 
-LearnCraft has not been scaffolded yet. The repo holds a README, an empty `client/` directory, an empty `.env` at the root, the Supabase schema migration in `supabase/migrations/`, and design references in `docs/`. There are no build, lint or test commands yet. Once the tooling exists, add the real commands here; don't assume any.
+All frontend commands run from `client/`:
+
+```bash
+npm install
+npm run dev        # Vite dev server, http://localhost:5173
+npm run build      # tsc -b type-check + production build (the only check; there are no tests yet)
+npm run lint       # oxlint
+```
+
+Supabase CLI (v3), run from the repo root; the project is already linked:
+
+```bash
+supabase migration new <name>      # new SQL file in supabase/migrations/
+supabase db push --remote          # apply to the hosted project (without --remote it targets a local Docker stack)
+supabase gen types typescript --remote --schema public > client/src/lib/database.types.ts
+```
+
+Regenerate `database.types.ts` after every schema change. Never hand-edit it.
 
 ## Tech stack
 
-- **Frontend:** React, in `client/`, deployed on Vercel. Set Vercel's Root Directory to `client`.
+- **Frontend:** React 19 + Vite + TypeScript + React Router, in `client/`, deployed on Vercel (Root Directory `client`). `client/vercel.json` rewrites every path to `index.html` so client-side routes work on refresh. Styling is plain CSS: design tokens and shared classes live in `client/src/index.css`.
 - **Backend / database:** Supabase (Postgres, Auth, Row Level Security). The frontend talks to it directly through `@supabase/supabase-js`. There is no separate server.
 - Only the Supabase URL and the publishable (anon) key may go in frontend code or `VITE_*` env vars. The `service_role` / secret key must never reach `client/`.
-- If the frontend uses Vite, it reads env files from its own root (`client/`), not from the repo root, unless `envDir` is set. `.env` and `.env.local` are gitignored.
+- Env vars live in `client/.env.local` (gitignored; template in `client/.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_ADMIN_PATH`. Vite reads env files from `client/`, not the repo root. The same variables must be set in Vercel.
+- `client/src/lib/supabase.ts` is the single Supabase client and exports the row types (`Course`, `StudySubject`, `Project`), which are derived from the generated `database.types.ts`.
 
 ## What is being built
 
@@ -22,9 +40,9 @@ Public pages:
 - **Courses**: courses the author made with AI, shown as cards (number, topic, status badge, title, description, stats, "Open course ↗"). **Each course lives on its own external site**, so cards link out.
 - **Study**: university subjects, grouped by year and semester.
 - **Projects**: things the author built, with GitHub and YouTube demo links.
-- The nav also shows Practice, GitHub and "Start learning". Nothing in `docs/` describes Practice yet.
+- The mockup nav also shows Practice. It's left out until `docs/` describes it.
 
-**Admin page** ("Manage your site"): shown with an ADMIN badge, plus "View main page" and "View study page" links. It has three tabs (Courses, Study, Projects), each showing a count. Each tab has an "Add a …" form on the left and a list of current entries on the right, with Edit and Remove buttons. This page is the main way content gets into the database. Only the author should be able to use it. The author signs in with Supabase Auth; public sign-ups are off for now, and visitors don't have accounts. Write access comes from the `public.admins` table (user IDs) through the `public.is_admin()` function, which every insert, update and delete policy calls. Never write a policy that only checks "logged in", so that visitor accounts can be added later without opening up writes. Hiding the route in the UI is not protection.
+**Admin page** ("Manage your site"): shown with an ADMIN badge, plus "View main page" and "View study page" links. It has three tabs (Courses, Study, Projects), each showing a count. Each tab has an "Add a …" form on the left and a list of current entries on the right, with Edit and Remove buttons. This page is the main way content gets into the database. Only the author should be able to use it. The author signs in with Supabase Auth; public sign-ups are off for now, and visitors don't have accounts. Write access comes from the `public.admins` table (user IDs) through the `public.is_admin()` function, which every insert, update and delete policy calls. Never write a policy that only checks "logged in", so that visitor accounts can be added later without opening up writes. The page is served at a hard-to-guess path, `/<VITE_ADMIN_PATH>` (e.g. `/admin-xxxxxxxxxx`). The route only exists when that variable is set. Never hard-code the path, link to it from public pages, or commit its value. It ends up in the JS bundle, so it's only obscurity: RLS is the real protection.
 
 ## Content model (from the admin forms)
 
@@ -49,4 +67,4 @@ The visual style:
 - rounded white cards and light-beige inputs
 - black pill-shaped buttons, with red text for Remove
 
-A pending `.gitignore` change adds `docs/`, so these files are local only. Don't import site assets from `docs/`.
+`docs/` is gitignored, so these files are local only. Don't import site assets from `docs/`.
