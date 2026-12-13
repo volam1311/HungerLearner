@@ -16,7 +16,7 @@ function useNoIndex() {
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
     const prevTitle = document.title
-    document.title = 'Admin · LearnCraft'
+    document.title = 'Admin · HungerLearner'
     return () => {
       meta.remove()
       document.title = prevTitle

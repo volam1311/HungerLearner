@@ -1,4 +1,4 @@
-# LearnCraft client
+# HungerLearner client
 
 React + Vite + TypeScript frontend, backed by Supabase and deployed on Vercel (Root Directory: `client`).
 
