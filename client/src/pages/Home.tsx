@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { GITHUB_URL } from '../components/Layout'
 import { fetchCourses, useAsync } from '../lib/content'
 
 const TOOLS: { name: string; style: CSSProperties }[] = [
@@ -49,9 +50,14 @@ export default function Home() {
         <p className="hero-lede">
           Hi, I'm Lam - a computer science, data science student. I love sharing my knowledge and projects on what I have learnt across machine learning, AI, statistics, and web development.
         </p>
-        <Link to="/courses" className="btn">
-          Browse courses
-        </Link>
+        <div className="hero-actions">
+          <Link to="/courses" className="btn">
+            Browse courses
+          </Link>
+          <a className="btn btn-outline" href={GITHUB_URL} target="_blank" rel="noreferrer">
+            View my GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </section>
 
       <section className="tools" aria-label="Tools I teach and use">

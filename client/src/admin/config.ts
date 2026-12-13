@@ -75,7 +75,7 @@ export const courseEntity: Entity<Course> = {
 }
 
 // Edit this list to change the Area options in the Study form.
-export const STUDY_AREAS = ['Data & ML', 'Networks', 'Software', 'Embedded', 'Maths & Stats']
+export const STUDY_AREAS = ['Data & ML', 'Networks', 'Software', 'Systems', 'Mathematics', 'Database', 'Web', 'Cybersecurity', 'OOP', 'Algorithms', 'AI','Cloud']
 
 export const studyEntity: Entity<StudySubject> = {
   key: 'study',

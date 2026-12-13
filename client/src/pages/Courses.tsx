@@ -52,7 +52,7 @@ export default function Courses() {
         <div>
           <span className="eyebrow">The courses</span>
           <h1 className="display">
-            Courses I've built,
+            Learn with me,
             <br />
             <span className="soft">each one a full site.</span>
           </h1>
