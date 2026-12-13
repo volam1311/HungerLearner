@@ -7,6 +7,10 @@ import type { Entity, Field } from './config'
 // and the database (CHECK constraints + RLS) validates every row anyway.
 const db = supabase as unknown as SupabaseClient
 
+// RLS doesn't raise an error when it filters out the target row; the write just
+// affects 0 rows. Ask for the affected ids back and treat an empty result as a failure.
+const NO_ROWS = "Nothing was changed: the entry may have been removed, or this account isn't allowed to edit it."
+
 type Values = Record<string, string>
 
 const allFields = <T extends { id: number }>(entity: Entity<T>) => entity.rows.flat()
@@ -101,19 +105,21 @@ export default function EntityManager<T extends { id: number }>({ entity, items,
     setBusy(true)
     setMessage(null)
     const payload = toPayload(allFields(entity), values)
-    let error
+    let result
     if (editingId === null) {
       if (entity.hasSortOrder) {
         const orders = items.map((i) => (i as unknown as { sort_order: number }).sort_order)
         payload.sort_order = orders.length ? Math.max(...orders) + 1 : 0
       }
-      ;({ error } = await db.from(entity.table).insert(payload))
+      result = await db.from(entity.table).insert(payload).select('id')
     } else {
-      ;({ error } = await db.from(entity.table).update(payload).eq('id', editingId))
+      result = await db.from(entity.table).update(payload).eq('id', editingId).select('id')
     }
     setBusy(false)
+    const error = result.error?.message ?? (result.data?.length ? null : NO_ROWS)
     if (error) {
-      setMessage({ kind: 'error', text: error.message })
+      setMessage({ kind: 'error', text: error })
+      if (editingId !== null) onChanged()
       return
     }
     setMessage({ kind: 'ok', text: editingId === null ? `Added ${entity.singular}.` : 'Saved changes.' })
@@ -123,11 +129,12 @@ export default function EntityManager<T extends { id: number }>({ entity, items,
 
   const remove = async (id: number) => {
     setBusy(true)
-    const { error } = await db.from(entity.table).delete().eq('id', id)
+    const { data, error } = await db.from(entity.table).delete().eq('id', id).select('id')
     setBusy(false)
     setConfirmId(null)
-    if (error) {
-      setMessage({ kind: 'error', text: error.message })
+    if (error || !data?.length) {
+      setMessage({ kind: 'error', text: error?.message ?? NO_ROWS })
+      onChanged()
       return
     }
     if (editingId === id) reset()
