@@ -55,7 +55,7 @@ export default function Study() {
           subject by subject.
         </h1>
         <p>
-          [Degree name], [start year]–[expected finish]. Every subject below is one I've completed,
+          Bachelor of IT (Computer Science, Data Science), 2025 – 2027. <br /> Every subject below is one I've completed,
           with the main piece of work I did in it.
         </p>
       </header>

@@ -389,6 +389,18 @@ main {
   line-height: 1.75;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* match the primary button's height (1px border + 10px = 11px) */
+.hero-actions .btn-outline {
+  padding: 10px 20px;
+}
+
 .tools {
   text-align: center;
   overflow: hidden;
